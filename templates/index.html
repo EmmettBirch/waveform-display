@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Add Plotly CDN for JavaScript -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Your Website</title>
+</head>
+<body>
+
+    <!-- navigation tab -->
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#tab 1">tab 1</a>
+        <a href="#tab 2">tab 2</a>
+        <a href="#tab 3">tab 3</a>
+    </nav>
+    <div id="waveform-plot"></div>
+    <div id="fft-plot"></div>
+    
+
+    <!-- Add a button to trigger fetching and plotting FFT data -->
+    <button onclick="fetchAndPlotFFT()" style="display: block;">Plot FFT</button>
+    
+    <script>
+        // Initial plot of waveform (you can keep this or move it inside fetchAndPlotFFT)
+        fetch('/get_waveform_data')
+            .then(response => response.json())
+            .then(data => {
+                // Plot the waveform
+                var waveformData = {
+                    x: data.time,
+                    y: data.vibration_data,
+                    type: 'line',
+                    name: 'Waveform'
+                };
+
+                var waveformLayout = {
+                    title: 'Vibration Waveform',
+                    xaxis: { title: 'Time' },
+                    yaxis: { title: 'Amplitude' }
+                };
+
+                Plotly.newPlot('waveform-plot', [waveformData], waveformLayout);
+            });
+
+
+         // Function to fetch and plot FFT data
+         function fetchAndPlotFFT() {
+            // Use AJAX to fetch FFT data from the server
+            fetch('/get_fft_data')
+                .then(response => response.json())
+                .then(data => {
+                    // Plot the FFT
+                    var fftData = {
+                        x: data.frequency,
+                        y: data.fft_result,
+                        type: 'line',
+                        name: 'FFT'
+                    };
+
+                    var fftLayout = {
+                        title: 'FFT of Vibration Data',
+                        xaxis: { title: 'Frequency' },
+                        yaxis: { title: 'Amplitude' }
+                    };
+
+                    Plotly.newPlot('fft-plot', [fftData], fftLayout);
+                });
+        }
+
+
+    </script>
+
+</body>
+</html>
